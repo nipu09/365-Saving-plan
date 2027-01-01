@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>365-day savings 2027</title>
+<meta name="claude:search" content="A 365-day money saving challenge checklist for 2027. Lock in any amount from ₹1 to ₹365 once as you save it and watch the total grow toward ₹66,795. Minimal retro look with warm stripes.">
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3ecdc;--ink:#2f3a3a;--soft:#66706b;--line:#d5cab0;--done:#2f6f6a;--on:#fdf8ea;--a:#d9a036;--b:#c8642f;--c:#8e3b46;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1f2626;--ink:#f1e8d2;--soft:#a9b3ac;--line:#3d4a48;--done:#7fc2b4;--on:#17201f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1f2626;--ink:#f1e8d2;--soft:#a9b3ac;--line:#3d4a48;--done:#7fc2b4;--on:#17201f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "DM Mono",monospace}
+main{max-width:680px;margin:auto;padding:36px 20px}
+main::before{content:"";display:block;height:30px;margin-bottom:20px;background:linear-gradient(var(--a) 0 8px,transparent 8px 11px,var(--b) 11px 19px,transparent 19px 22px,var(--c) 22px);border-radius:99px}
+h1{margin:0 0 6px;font:400 clamp(1.6rem,6vw,2.3rem)/1.2 Righteous,sans-serif}
+p{margin:4px 0;color:var(--soft)}
+.book{border-block:1px solid var(--line);padding:22px 0;margin:24px 0}
+.total{font:400 clamp(2.6rem,13vw,4.5rem)/1.1 Righteous,sans-serif}
+progress{width:100%;height:8px;appearance:none;border:0;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:var(--b)}
+progress::-moz-progress-bar{background:var(--b)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+input,button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:99px;padding:9px 16px}
+input{flex:1 1 100%}
+button{cursor:pointer}
+button:hover{border-color:var(--ink)}
+.f[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:7px;margin-top:14px}
+.d{aspect-ratio:1;padding:0;border-radius:50%}
+.d[aria-pressed="true"]{background:var(--done);border-color:var(--done);color:var(--on)}
+.d.hit{outline:3px solid var(--b);outline-offset:2px}
+:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+h2{margin:0 0 8px;font:400 1.2rem Righteous,sans-serif}
+#chart{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:12px 0 28px;font-size:10px;text-align:center}
+.col{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.col b{font-weight:500;writing-mode:vertical-rl;transform:rotate(180deg);align-self:center;margin-bottom:4px}
+.col i{display:block;background:var(--b);border-radius:4px 4px 0 0}
+.col span{border-top:1px solid var(--line);padding-top:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>My 365-day savings, 2027</h1>
+<p>Have some money today? Tap that amount, put it aside, then tap again to lock it. Locked amounts can’t be undone.</p>
+<section class="book">
+<div class="total" id="total">₹0</div>
+<p id="stats"></p>
+<progress id="bar" max="66795" value="0" aria-label="Savings progress"></progress>
+<p id="today"></p>
+</section>
+<section><h2>Savings by month, 2027</h2><div id="chart" role="img"></div></section>
+<div class="tools">
+<input id="find" type="number" min="1" max="365" inputmode="numeric" placeholder="How many rupees do you have?" aria-label="Rupees you have">
+<button class="f" data-f="all" aria-pressed="true">All</button>
+<button class="f" data-f="left" aria-pressed="false">Left</button>
+<button class="f" data-f="done" aria-pressed="false">Saved</button>
+</div>
+<p id="msg" aria-live="polite"></p>
+<div id="grid"></div>
+<p style="margin-top:18px">Your ticks are kept in this browser on this device. Clearing browser data removes them.</p>
+</main>
+<script>
+const KEY='save2027',$=id=>document.getElementById(id),rs=n=>'₹'+n.toLocaleString('en-IN');
+let saved={},filter='all';
+try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const day=()=>new Date().toLocaleDateString('en-CA');
+const nice=s=>new Date(s+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const cells=[];
+let pending=0;
+function disarm(){if(pending){const c=cells[pending-1];c.textContent=pending;c.classList.remove('hit');pending=0}}
+for(let n=1;n<=365;n++){
+const b=document.createElement('button');
+b.className='d';b.textContent=n;
+b.onclick=e=>{
+if(e.detail>1)return;
+try{Object.assign(saved,JSON.parse(localStorage.getItem(KEY))||{})}catch(x){}
+if(saved[n]){$('msg').textContent=rs(n)+' is locked and can’t be undone.';draw();return}
+if(pending!==n){disarm();pending=n;b.textContent='OK?';b.classList.add('hit');
+$('msg').textContent='Tap '+rs(n)+' again to lock it. This can’t be undone.';return}
+disarm();saved[n]=day();$('msg').textContent='Locked in '+rs(n)+'.';
+try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(x){$('msg').textContent='This browser couldn’t keep your tick. It will be lost when you close the page.'}
+draw()};
+cells.push(b);$('grid').append(b)}
+function chart(){
+const t=Array(12).fill(0);
+for(const [n,d] of Object.entries(saved))if(d.startsWith('2027'))t[d.slice(5,7)-1]+=+n;
+const top=Math.max(...t,1),names='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+$('chart').innerHTML=t.map((v,i)=>'<div class="col"><b>'+(v?rs(v):'')+'</b><i style="height:'+(v?Math.max(3,v/top*140):0)+'px"></i><span>'+names[i]+'</span></div>').join('');
+$('chart').setAttribute('aria-label','Bar chart of savings by month. '+names.map((m,i)=>m+' '+rs(t[i])).join(', '))}
+function draw(){
+chart();
+let sum=0,count=0,now=0;
+cells.forEach((b,i)=>{
+const n=i+1,d=saved[n];
+if(d){sum+=n;count++;if(d===day())now+=n}
+b.setAttribute('aria-pressed',!!d);
+b.title=d?rs(n)+' saved on '+nice(d):'Save '+rs(n);
+b.setAttribute('aria-label',b.title);
+b.hidden=(filter==='left'&&d)||(filter==='done'&&!d)});
+$('total').textContent=rs(sum);
+$('stats').textContent=count+' of 365 ticked. '+rs(66795-sum)+' to go out of ₹66,795.';
+$('bar').value=sum;
+$('today').textContent=now?'Saved today: '+rs(now):'Nothing saved yet today.'}
+$('find').oninput=e=>{
+disarm();
+cells.forEach(b=>b.classList.remove('hit'));
+const n=+e.target.value;
+if(!e.target.value){$('msg').textContent='';return}
+const b=cells[n-1];
+if(!b){$('msg').textContent='Enter a number from 1 to 365.';return}
+if(saved[n]){$('msg').textContent=rs(n)+' is already saved. Try another amount.';return}
+filter='all';press();draw();b.classList.add('hit');b.scrollIntoView({block:'center'});
+$('msg').textContent=rs(n)+' is free. Tap the highlighted number twice to save it.'};
+const fs=document.querySelectorAll('.f');
+function press(){fs.forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===filter))}
+fs.forEach(x=>x.onclick=()=>{disarm();filter=x.dataset.f;press();draw()});
+draw();
+</script>
+</body>
+</html>
